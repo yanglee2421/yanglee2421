@@ -7,6 +7,9 @@ export default defineConfig({
   base: "/yanglee2421/",
   outDir: "dist",
   srcDir: "src",
+  sitemap: {
+    hostname: "https://yanglee2421.github.io",
+  },
 
   // HTML Document
   lang: "zh-CN",
@@ -159,9 +162,7 @@ export default defineConfig({
           text: "Command Line Interface",
           items: [
             { text: "git", link: "/toolkit/00_git.md" },
-            { text: "npm", link: "/toolkit/02_npm.md" },
-            { text: "yarn", link: "/toolkit/03_yarn.md" },
-            { text: "pnpm", link: "/toolkit/pnpm.md" },
+            { text: "Package Manger", link: "/toolkit/package_manger.md" },
             { text: "docker", link: "/toolkit/06_docker.md" },
             { text: "linux", link: "/toolkit/07_linux.md" },
           ],
