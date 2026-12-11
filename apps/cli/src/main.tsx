@@ -1,4 +1,7 @@
+import { defaultDbUrl, relations } from "@yanglee2421/db";
+import { drizzle } from "drizzle-orm/node-sqlite";
 import { Box, render, Static, Text, useCursor, useInput } from "ink";
+import { DatabaseSync } from "node:sqlite";
 import React from "react";
 import { tap } from "rxjs";
 import { handleMain } from "./cpp";
@@ -15,6 +18,19 @@ const handleMqtt = () => {
 
   return demo;
 };
+
+const handleDbChange = async () => {
+  const client = new DatabaseSync(defaultDbUrl);
+  const db = drizzle({ client, relations });
+
+  const data = await db.query.organizations.findFirst({
+    with: { members: true },
+  });
+
+  console.log(data);
+};
+
+handleDbChange();
 
 const Counter = () => {
   const [inputText, setInput] = React.useState("");
@@ -75,6 +91,9 @@ const Counter = () => {
               }),
             )
             .subscribe();
+          break;
+        case "db":
+          handleDbChange();
           break;
         case "exit":
           process.exit();
