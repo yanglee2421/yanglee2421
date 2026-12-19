@@ -1,13 +1,57 @@
 version: "3"
 
 networks:
-  gitea:
+  gitea_net:
     external: false
 
 services:
-  server:
+  # 1. Identity & Source
+  # 2. Network & Entry
+  # 3. Storage & Share memory
+  # 4. Configration & Launch
+  # 5. Dependencies & Health check
+  # 6. Run & Resource
+
+  gitea_db:
+    # 1. Identity & Source
+    image: postgres:18-alpine
+    container_name: pgsql_gitea
+    # 2. Network & Entry
+    networks:
+      - gitea
+    # 3. Storage & Share memory
+    volumes:
+      - ./postgres:/var/lib/postgresql/18/docker
+    # 4. Configration & Launch
+    environment:
+      POSTGRES_USER: gitea
+      POSTGRES_PASSWORD: gitea
+      POSTGRES_DB: gitea
+      PGDATA: /var/lib/postgresql/18/docker
+    # 5. Dependencies & Health check
+    # 6. Run & Resource
+    restart: always
+    deploy:
+      resources:
+        limits:
+          memory: 2g
+
+  gitea_serve:
+    # 1. Identity & Source
     image: gitea/gitea:latest
     container_name: gitea
+    # 2. Network & Entry
+    networks:
+      - gitea_net
+    ports:
+      - "3000:3000"
+      - "2221:22"
+    # 3. Storage & Share memory
+    volumes:
+      - ./data:/data
+      - ./etc/timezone:/etc/timezone:ro
+      - ./etc/localtime:/etc/localtime:ro
+    # 4. Configration & Launch
     environment:
       USER_UID: 1000
       USER_GID: 1000
@@ -16,30 +60,29 @@ services:
       GITEA__database__NAME: gitea
       GITEA__database__USER: gitea
       GITEA__database__PASSWD: gitea
-    restart: always
-    networks:
-      - gitea
-    volumes:
-      - ./data:/data
-      - ./etc/timezone:/etc/timezone:ro
-      - ./etc/localtime:/etc/localtime:ro
-    ports:
-      - "3000:3000"
-      - "2221:22"
+    # 5. Dependencies & Health check
     depends_on:
-      - db
-
-  db:
-    image: postgres:18-alpine
-    container_name: pgsql_gitea
-    mem_limit: 2g
+      - gitea_db
+    # 6. Run & Resource
     restart: always
-    networks:
-      - gitea
+
+  database:
+    # 1. Identity & Source
+    image: postgres:18-alpine
+    container_name: pgsql-alpine
+    # 2. Network & Entry
+    ports:
+      - "5432:5432"
+    # 3. Storage & Share memory
     volumes:
       - ./postgres:/var/lib/postgresql/18/docker
+    shm_size: 128mb
+    # 4. Configration & Launch
     environment:
-      POSTGRES_USER: gitea
-      POSTGRES_PASSWORD: gitea
-      POSTGRES_DB: gitea
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: 123456
+      POSTGRES_DB: mydatabase
       PGDATA: /var/lib/postgresql/18/docker
+    # 5. Dependencies & Health check
+    # 6. Run & Resource
+    restart: always
