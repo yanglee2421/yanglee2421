@@ -8,6 +8,7 @@ import process from "node:process";
 import { fromEventPattern, merge, Observable, takeUntil } from "rxjs";
 import { factory } from "./infra/app-factory";
 import { createHangzhoubeiRouter } from "./router/hangzhoubei";
+import { createPgApp } from "./router/pg";
 
 const exit$ = fromEventPattern(
   (f) => process.on("exit", f),
@@ -35,9 +36,11 @@ const bootstrap$ = new Observable<ServerType>((sub) => {
 
   const ankang = createAnkangRouter();
   const hangzhoubei = createHangzhoubeiRouter();
+  const pgapp = createPgApp();
 
   app.route("/", ankang);
   app.route("/", hangzhoubei);
+  app.route("/pg", pgapp);
 
   const server = serve({ ...app, port: 8080, hostname: "127.0.0.1" }, (info) => {
     console.log(info);

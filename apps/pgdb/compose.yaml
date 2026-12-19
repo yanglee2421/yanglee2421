@@ -1,0 +1,26 @@
+# Use postgres/example user/password credentials
+# WARNING: for local testing only. As written, Adminer is published on port 8080 on
+# every interface and the database password is "example", so anyone who can reach
+# this host on port 8080 can log in to the database as its superuser. Change the
+# password and publish the port on localhost only (127.0.0.1:8080:8080) otherwise.
+
+services:
+  db:
+    image: postgres:alpine
+    container_name: pgsql-alpine
+    restart: always
+    # set shared memory limit when using docker compose
+    shm_size: 128mb
+    # or set shared memory limit when deploy via swarm stack
+    #volumes:
+    #  - type: tmpfs
+    #    target: /dev/shm
+    #    tmpfs:
+    #      size: 134217728 # 128*2^20 bytes = 128Mb
+    ports:
+      - "6543:5432"
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: 123456
+      POSTGRES_DB: mydatabase
+      PGDATA: /var/lib/postgresql/18/docker

@@ -31,7 +31,6 @@
     "import": "./dist/index.mjs"
   },
   "types": "./dist/index.d.mts",
-  "module": "./dist/index.mjs",
   "scripts": {
     "dev": "vpx --watch ./src/index.ts",
     "build": "vp pack",
