@@ -1,7 +1,7 @@
 import { defineConfig } from "drizzle-kit";
+import { DATABASE_URL as url } from "./src/constants.ts";
 
 // const url = process.env.DATABASE_URL!
-const url = "postgresql://admin:123456@localhost:6543/mydatabase";
 
 export default defineConfig({
   schema: "./src/schema.ts",
