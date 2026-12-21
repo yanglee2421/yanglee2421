@@ -7,7 +7,11 @@ networks:
     external: false
 
 volumes:
-  pgdata:
+  gitea_vol:
+    driver: local
+  nextjs_vol:
+    driver: local
+  pg_vol:
     driver: local
 
 services:
@@ -18,16 +22,16 @@ services:
   # 5. Dependencies & Health check
   # 6. Run & Resource
 
-  gitea_db:
+  gitea-db:
     # 1. Identity & Source
     image: postgres:18-alpine
-    container_name: gitea-db
+    # container_name: gitea_db
     # 2. Network & Entry
     networks:
       - gitea_net
     # 3. Storage & Share memory
     volumes:
-      - ./postgres:/var/lib/postgresql/18/docker
+      - gitea_vol:/var/lib/postgresql/18/docker
     # 4. Configration & Launch
     environment:
       POSTGRES_USER: gitea
@@ -42,10 +46,10 @@ services:
         limits:
           memory: 2g
 
-  gitea_app:
+  gitea:
     # 1. Identity & Source
     image: gitea/gitea:latest
-    container_name: gitea-app
+    # container_name: gitea_app
     # 2. Network & Entry
     networks:
       - gitea_net
@@ -62,20 +66,20 @@ services:
       USER_UID: 1000
       USER_GID: 1000
       GITEA__database__DB_TYPE: postgres
-      GITEA__database__HOST: gitea_db:5432
+      GITEA__database__HOST: gitea-db:5432
       GITEA__database__NAME: gitea
       GITEA__database__USER: gitea
       GITEA__database__PASSWD: gitea
     # 5. Dependencies & Health check
     depends_on:
-      - gitea_db
+      - gitea-db
     # 6. Run & Resource
     restart: always
 
-  nextjs_db:
+  nextjs-db:
     # 1. Identity & Source
     image: postgres:18-alpine
-    container_name: nextjs-db
+    # container_name: nextjs_db
     # 2. Network & Entry
     networks:
       - nextjs_net
@@ -83,12 +87,12 @@ services:
       - "6543:5432"
     # 3. Storage & Share memory
     volumes:
-      - pgdata:/var/lib/postgresql
+      - nextjs_vol:/var/lib/postgresql
     # 4. Configration & Launch
     environment:
       POSTGRES_USER: admin
       POSTGRES_PASSWORD: 123456
-      POSTGRES_DB: mydatabase
+      POSTGRES_DB: postgres
       PGDATA: /var/lib/postgresql/18/docker
     # 5. Dependencies & Health check
     # 6. Run & Resource
@@ -98,14 +102,14 @@ services:
         limits:
           memory: 2g
 
-  nextjs_app:
+  nextjs:
     # 1. Identity & Source
     build:
       context: .
       args:
-        DATABASE_URL: "postgres://admin:123456@nextjs_db:5432/mydatabase"
-    image: nextjs_app:standlone
-    container_name: nextjs-app
+        DATABASE_URL: "postgres://admin:123456@nextjs-db:5432/postgres"
+    image: nextjs-app:standalone
+    # container_name: nextjs_app
     # 2. Network & Entry
     networks:
       - nextjs_net
@@ -114,10 +118,10 @@ services:
     # env_file:
     #   - ".env"
     environment:
-      DATABASE_URL: "postgres://admin:123456@nextjs_db:5432/mydatabase"
+      DATABASE_URL: "postgres://admin:123456@nextjs-db:5432/postgres"
     # 5. Dependencies & Health check
     depends_on:
-      - nextjs_db
+      - nextjs-db
     # 6. Run & Resource
     restart: always
     deploy:
@@ -125,10 +129,10 @@ services:
         limits:
           memory: 2g
 
-  nextjs_nginx:
+  nextjs-nginx:
     # 1. Identity & Source
     image: nginx:stable-alpine
-    container_name: nextjs-nginx
+    # container_name: nextjs_nginx
     # 2. Network & Entry
     networks:
       - nextjs_net
@@ -142,7 +146,7 @@ services:
     # 4. Configration & Launch
     # 5. Dependencies & Health check
     depends_on:
-      - nextjs_app
+      - nextjs
     # 6. Run & Resource
     restart: always
     deploy:
@@ -150,22 +154,22 @@ services:
         limits:
           memory: 2g
 
-  pg_db:
+  pg-db:
     # 1. Identity & Source
     image: postgres:18-alpine
-    container_name: pg-db
+    # container_name: pg_db
     # 2. Network & Entry
     ports:
       - "5432:5432"
     # 3. Storage & Share memory
     volumes:
-      - ./database:/var/lib/postgresql/18/docker
+      - pg_vol:/var/lib/postgresql/18/docker
     shm_size: 128mb
     # 4. Configration & Launch
     environment:
       POSTGRES_USER: admin
       POSTGRES_PASSWORD: 123456
-      POSTGRES_DB: mydatabase
+      POSTGRES_DB: postgres
       PGDATA: /var/lib/postgresql/18/docker
     # 5. Dependencies & Health check
     # 6. Run & Resource
