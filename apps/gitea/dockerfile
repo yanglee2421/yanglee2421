@@ -1,0 +1,29 @@
+ARG NODE_VERSION=24-alpine
+
+# ---- Stage 1: build ----
+FROM node:${NODE_VERSION} AS build
+ARG NODE_ENV=production
+ARG DATABASE_URL
+WORKDIR /app
+COPY .npmrc .
+COPY package.json .
+COPY pnpm-lock.yaml .
+COPY pnpm-workspace.yaml .
+RUN corepack enable pnpm
+RUN --mount=type=cache,id=pnpm-store-cache,target=/root/.local/share/pnpm/store/v11 \
+	pnpm fetch
+COPY . .
+RUN --mount=type=cache,id=pnpm-store-cache,target=/root/.local/share/pnpm/store/v11 \
+	pnpm i --frozen-lockfile --offline && pnpm -F nextjs build
+
+# ---- Stage 2: runner ----
+FROM node:${NODE_VERSION} AS runner
+ENV NODE_ENV=production
+WORKDIR /app
+COPY --from=build --chown=node:node /app/apps/nextjs/.next/standalone .
+COPY --from=build --chown=node:node /app/apps/nextjs/.next/static ./apps/nextjs/.next/static
+COPY --from=build --chown=node:node /app/apps/nextjs/.next/cache ./apps/nextjs/.next/cache
+COPY --from=build --chown=node:node /app/apps/nextjs/public ./apps/nextjs/public
+USER node
+EXPOSE 3000
+CMD ["node", "apps/nextjs/server.js"]

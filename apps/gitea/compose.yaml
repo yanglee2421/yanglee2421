@@ -1,8 +1,14 @@
-version: "3"
-
 networks:
   gitea_net:
+    driver: bridge
     external: false
+  nextjs_net:
+    driver: bridge
+    external: false
+
+volumes:
+  pgdata:
+    driver: local
 
 services:
   # 1. Identity & Source
@@ -15,10 +21,10 @@ services:
   gitea_db:
     # 1. Identity & Source
     image: postgres:18-alpine
-    container_name: pgsql_gitea
+    container_name: gitea-db
     # 2. Network & Entry
     networks:
-      - gitea
+      - gitea_net
     # 3. Storage & Share memory
     volumes:
       - ./postgres:/var/lib/postgresql/18/docker
@@ -36,10 +42,10 @@ services:
         limits:
           memory: 2g
 
-  gitea_serve:
+  gitea_app:
     # 1. Identity & Source
     image: gitea/gitea:latest
-    container_name: gitea
+    container_name: gitea-app
     # 2. Network & Entry
     networks:
       - gitea_net
@@ -56,7 +62,7 @@ services:
       USER_UID: 1000
       USER_GID: 1000
       GITEA__database__DB_TYPE: postgres
-      GITEA__database__HOST: db:5432
+      GITEA__database__HOST: gitea_db:5432
       GITEA__database__NAME: gitea
       GITEA__database__USER: gitea
       GITEA__database__PASSWD: gitea
@@ -66,16 +72,94 @@ services:
     # 6. Run & Resource
     restart: always
 
-  database:
+  nextjs_db:
     # 1. Identity & Source
     image: postgres:18-alpine
-    container_name: pgsql-alpine
+    container_name: nextjs-db
+    # 2. Network & Entry
+    networks:
+      - nextjs_net
+    ports:
+      - "6543:5432"
+    # 3. Storage & Share memory
+    volumes:
+      - pgdata:/var/lib/postgresql
+    # 4. Configration & Launch
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: 123456
+      POSTGRES_DB: mydatabase
+      PGDATA: /var/lib/postgresql/18/docker
+    # 5. Dependencies & Health check
+    # 6. Run & Resource
+    restart: always
+    deploy:
+      resources:
+        limits:
+          memory: 2g
+
+  nextjs_app:
+    # 1. Identity & Source
+    build:
+      context: .
+      args:
+        DATABASE_URL: "postgres://admin:123456@nextjs_db:5432/mydatabase"
+    image: nextjs_app:standlone
+    container_name: nextjs-app
+    # 2. Network & Entry
+    networks:
+      - nextjs_net
+    # 3. Storage & Share memory
+    # 4. Configration & Launch
+    # env_file:
+    #   - ".env"
+    environment:
+      DATABASE_URL: "postgres://admin:123456@nextjs_db:5432/mydatabase"
+    # 5. Dependencies & Health check
+    depends_on:
+      - nextjs_db
+    # 6. Run & Resource
+    restart: always
+    deploy:
+      resources:
+        limits:
+          memory: 2g
+
+  nextjs_nginx:
+    # 1. Identity & Source
+    image: nginx:stable-alpine
+    container_name: nextjs-nginx
+    # 2. Network & Entry
+    networks:
+      - nextjs_net
+    ports:
+      - "80:80"
+      - "443:443"
+    # 3. Storage & Share memory
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./certs:/etc/nginx/certs:ro
+    # 4. Configration & Launch
+    # 5. Dependencies & Health check
+    depends_on:
+      - nextjs_app
+    # 6. Run & Resource
+    restart: always
+    deploy:
+      resources:
+        limits:
+          memory: 2g
+
+  pg_db:
+    # 1. Identity & Source
+    image: postgres:18-alpine
+    container_name: pg-db
     # 2. Network & Entry
     ports:
       - "5432:5432"
     # 3. Storage & Share memory
     volumes:
-      - ./postgres:/var/lib/postgresql/18/docker
+      - ./database:/var/lib/postgresql/18/docker
     shm_size: 128mb
     # 4. Configration & Launch
     environment:
