@@ -1,5 +1,5 @@
 {
-  "name": "fxplc",
+  "name": "@yanglee2421/fxplc",
   "type": "module",
   "files": [
     "dist"

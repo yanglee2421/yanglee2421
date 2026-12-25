@@ -32,6 +32,7 @@
   "dependencies": {
     "@hono/node-server": "^1.19.12",
     "@yanglee2421/db": "workspace:*",
+    "@yanglee2421/pgdb": "workspace:*",
     "@yotulee/run": "jsr:^0.0.12",
     "awilix": "^13.0.3",
     "bcrypt": "^6.0.0",

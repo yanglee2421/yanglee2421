@@ -1,5 +1,5 @@
 {
-  "name": "pgsql",
+  "name": "@yanglee2421/pgdb",
   "devDependencies": {
     "drizzle-kit": "1.0.0-rc.6",
     "drizzle-orm": "1.0.0-rc.6"

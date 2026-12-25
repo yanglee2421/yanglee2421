@@ -212,6 +212,9 @@ importers:
       '@yanglee2421/db':
         specifier: workspace:*
         version: link:../../packages/db
+      '@yanglee2421/pgdb':
+        specifier: workspace:*
+        version: link:../../packages/pgdb
       aedes:
         specifier: ^1.1.2
         version: 1.1.2
@@ -276,6 +279,9 @@ importers:
       '@yanglee2421/db':
         specifier: workspace:*
         version: link:../../packages/db
+      '@yanglee2421/pgdb':
+        specifier: workspace:*
+        version: link:../../packages/pgdb
       '@yotulee/run':
         specifier: jsr:^0.0.12
         version: '@jsr/yotulee__run@0.0.12'
@@ -337,6 +343,15 @@ importers:
       serialport:
         specifier: ^13.0.0
         version: 13.0.0
+
+  packages/pgdb:
+    devDependencies:
+      drizzle-kit:
+        specifier: 1.0.0-rc.6
+        version: 1.0.0-rc.6(drizzle-orm@1.0.0-rc.6(zod@4.3.6))
+      drizzle-orm:
+        specifier: 1.0.0-rc.6
+        version: 1.0.0-rc.6(zod@4.3.6)
 
   packages/pgsql:
     devDependencies:
