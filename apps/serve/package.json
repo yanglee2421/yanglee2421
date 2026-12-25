@@ -37,7 +37,6 @@
     "bcrypt": "^6.0.0",
     "drizzle-orm": "1.0.0-rc.6",
     "hono": "^4.12.11",
-    "pgsql": "workspace:*",
     "rxjs": "^7.8.2",
     "zod": "^4.3.6"
   },
