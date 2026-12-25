@@ -1,18 +1,18 @@
-import { relations, schema } from "@yanglee2421/db";
+import { relations } from "@yanglee2421/db";
 import { drizzle } from "drizzle-orm/node-sqlite";
 import fs from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import url from "node:url";
 import type { AppCradle } from "../types";
-import type { DBClient } from "./types";
+import type { DBClientType } from "./types";
 
 export class DBService {
-  readonly client: DBClient;
+  readonly client: DBClientType;
 
   constructor({ dbPath }: AppCradle) {
     const dbClient = new DatabaseSync(dbPath);
-    this.client = drizzle({ client: dbClient, schema, relations });
+    this.client = drizzle({ client: dbClient, relations });
   }
 
   dispose() {

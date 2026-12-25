@@ -11,8 +11,8 @@
     "import": "./dist/main.mjs"
   },
   "scripts": {
-    "dev": "tsdown",
-    "build": "tsdown && node-gyp rebuild"
+    "dev": "vp pack",
+    "build": "vp pack && node-gyp rebuild"
   },
   "devDependencies": {
     "node-addon-api": "^8.9.0",

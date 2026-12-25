@@ -9,11 +9,23 @@ git clone https://github.com/yanglee2421/docs.git
 
 ## Config
 
-```powershell
+设置全局用户名和邮箱，用于标识 Git 提交者信息：
+
+```bash
 git config --global user.name "yanglee2421"
 git config --global user.email "yanglee2421@gmail.com"
-git config --global http.proxy http://127.0.0.1:7890
+```
+
+查看当前生效的 Git 配置，包括全局、系统和仓库级配置：
+
+```bash
 git config --list
+```
+
+设置全局 HTTP 代理，便于 Git 通过代理访问远程仓库：
+
+```bash
+git config --global http.proxy http://127.0.0.1:7890
 ```
 
 ## rm

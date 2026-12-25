@@ -34,7 +34,8 @@
     "migrate": "drizzle-kit migrate",
     "studio": "drizzle-kit studio"
   },
-  "dependencies": {
-    "drizzle-orm": "1.0.0-beta.22"
+  "devDependencies": {
+    "drizzle-kit": "1.0.0-rc.6",
+    "drizzle-orm": "1.0.0-rc.6"
   }
 }

@@ -1,0 +1,17 @@
+{
+  "name": "pgsql",
+  "devDependencies": {
+    "drizzle-kit": "1.0.0-rc.6",
+    "drizzle-orm": "1.0.0-rc.6"
+  },
+  "exports": {
+    "import": "./src/index.ts"
+  },
+  "scripts": {
+    "push": "drizzle-kit push",
+    "pull": "drizzle-kit pull",
+    "generate": "drizzle-kit generate",
+    "migrate": "drizzle-kit migrate",
+    "studio": "drizzle-kit studio"
+  }
+}

@@ -1,9 +1,14 @@
 import { container } from "@/features";
+import { createAnkangRouter } from "@/router/ankang";
+import type { ServerType } from "@hono/node-server";
 import { serve } from "@hono/node-server";
 import { schema } from "@yanglee2421/db";
 import { logger } from "hono/logger";
-import { fromEventPattern, merge, tap } from "rxjs";
+import process from "node:process";
+import { fromEventPattern, merge, Observable, takeUntil } from "rxjs";
 import { factory } from "./infra/app-factory";
+import { createHangzhoubeiRouter } from "./router/hangzhoubei";
+import { createPgApp } from "./router/pg";
 
 const exit$ = fromEventPattern(
   (f) => process.on("exit", f),
@@ -12,23 +17,13 @@ const exit$ = fromEventPattern(
 const sigint$ = fromEventPattern(
   (f) => process.on("SIGINT", f),
   (f) => process.off("SIGINT", f),
-).pipe(
-  tap(() => {
-    process.exit();
-  }),
 );
 const sigterm$ = fromEventPattern(
   (f) => process.on("SIGTERM", f),
   (f) => process.off("SIGTERM", f),
-).pipe(
-  tap(() => {
-    process.exit();
-  }),
 );
-
-export const serveApp = () => {
-  merge(exit$, sigterm$, sigint$).subscribe();
-
+const processExit$ = merge(exit$, sigint$, sigterm$);
+const bootstrap$ = new Observable<ServerType>((sub) => {
   const app = factory.createApp();
 
   app.use(logger());
@@ -39,9 +34,22 @@ export const serveApp = () => {
     return c.json({ rows });
   });
 
-  return serve({ ...app, port: 8080, hostname: "localhost" }, (info) => {
+  const ankang = createAnkangRouter();
+  const hangzhoubei = createHangzhoubeiRouter();
+  const pgapp = createPgApp();
+
+  app.route("/", ankang);
+  app.route("/", hangzhoubei);
+  app.route("/pg", pgapp);
+
+  const server = serve({ ...app, port: 8080, hostname: "127.0.0.1" }, (info) => {
     console.log(info);
   });
-};
+  sub.next(server);
 
-serveApp();
+  return () => {
+    server.close();
+  };
+});
+
+bootstrap$.pipe(takeUntil(processExit$)).subscribe();

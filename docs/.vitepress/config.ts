@@ -7,15 +7,15 @@ export default defineConfig({
   base: "/yanglee2421/",
   outDir: "dist",
   srcDir: "src",
+  sitemap: {
+    hostname: "https://yanglee2421.github.io",
+  },
 
   // HTML Document
   lang: "zh-CN",
   title: "DOCS",
   head: [
-    [
-      "link",
-      { rel: "shortcut icon", href: "/yanglee2421/symbol-inverted.svg" },
-    ],
+    ["link", { rel: "shortcut icon", href: "/yanglee2421/symbol-inverted.svg" }],
     ["meta", { name: "theme-color", content: "#6366f1" }],
     ["meta", { rel: "description", content: "Yang_Lee的JS开发者文档" }],
   ],
@@ -38,7 +38,7 @@ export default defineConfig({
       { text: "Best Practices", link: "/best_practices/locale.md" },
       { text: "ECMAScript", link: "/ecmascript/index.md" },
       { text: "Toolkit", link: "/toolkit/00_git.md" },
-      { text: "Environment", link: "/env/react-native.md" },
+      { text: "C++", link: "/cpp/index.md" },
     ],
     sidebar: {
       "/ecmascript/": [
@@ -162,9 +162,7 @@ export default defineConfig({
           text: "Command Line Interface",
           items: [
             { text: "git", link: "/toolkit/00_git.md" },
-            { text: "npm", link: "/toolkit/02_npm.md" },
-            { text: "yarn", link: "/toolkit/03_yarn.md" },
-            { text: "pnpm", link: "/toolkit/pnpm.md" },
+            { text: "Package Manger", link: "/toolkit/package_manger.md" },
             { text: "docker", link: "/toolkit/06_docker.md" },
             { text: "linux", link: "/toolkit/07_linux.md" },
           ],
@@ -173,15 +171,6 @@ export default defineConfig({
           text: "Others",
           collapsed: false,
           items: [{ text: "markdown", link: "/toolkit/01_markdown.md" }],
-        },
-      ],
-      "/env/": [
-        {
-          text: "Environment",
-          items: [
-            { text: "React Native", link: "/env/react-native.md" },
-            { text: "Electron", link: "/env/electron.md" },
-          ],
         },
       ],
     },

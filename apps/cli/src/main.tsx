@@ -1,57 +1,42 @@
-import addon from "@yanglee2421/cpp-addon";
+import { defaultDbUrl, relations } from "@yanglee2421/db";
+import { drizzle } from "drizzle-orm/node-sqlite";
 import { Box, render, Static, Text, useCursor, useInput } from "ink";
-import process from "node:process";
+import { DatabaseSync } from "node:sqlite";
 import React from "react";
-import { fromEventPattern, merge, tap } from "rxjs";
+import { tap } from "rxjs";
+import { handleMain } from "./cpp";
+import { fswatch$ } from "./fs";
+import { handleModbus } from "./modbus";
+import { MqttDemo } from "./mqtt";
+import { tasklist$ } from "./process";
+import { confrim$ as confirm$, inputWindow$ } from "./scanner";
 
-const exit$ = fromEventPattern(
-  (f) => process.on("exit", f),
-  (f) => process.off("exit", f),
-);
-const sigint$ = fromEventPattern(
-  (f) => process.on("SIGINT", f),
-  (f) => process.off("SIGINT", f),
-).pipe(
-  tap(() => {
-    process.exit();
-  }),
-);
-const sigterm$ = fromEventPattern(
-  (f) => process.on("SIGTERM", f),
-  (f) => process.off("SIGTERM", f),
-).pipe(
-  tap(() => {
-    process.exit();
-  }),
-);
+const handleMqtt = () => {
+  const demo = new MqttDemo();
+  demo.mqttURI$.next("ws://ruihuizg.cn:8083/mqtt");
+  demo.deviceId$.next("26");
 
-const handleMain = () => {
-  addon.ITS_init();
-  const opend = addon.ITS_IsOpen();
-  console.log("ITS_IsOpen result:", opend);
-  const setFrequency = addon.TOFD_PORT_SetFrequency(5000);
-  console.log("TOFD_PORT_SetFrequency result:", setFrequency);
-  addon.ITS_SetCh(1, 1, 0, 0);
-  addon.ITS_SetXmove(200, 200);
-  addon.ITS_SetdB(900, 900);
-  addon.ITS_SetDis(68000, 68000);
-  addon.ITS_SetZip(1024, 1024);
-  addon.ITS_SetZeroLeavel(0, 0);
-  addon.ITS_SetPlusWidth(0x10, 0x10);
-  addon.ITS_Selfcheck(0, 0);
-  const leftBuffer = Buffer.alloc(8000);
-  const rightBuffer = Buffer.alloc(8000);
-  addon.ITS_Start(leftBuffer, rightBuffer);
-  const rightEncoder = addon.ITS_GetEncoder(1, 1);
-  const leftEncoder = addon.ITS_GetEncoder(1, 0);
-  console.log("leftEncoder:", leftEncoder, "rightEncoder:", rightEncoder);
-  const result = addon.ITS_Start(leftBuffer, rightBuffer);
-  console.log("ITS_Start result:", result, leftBuffer, rightBuffer);
+  return demo;
 };
+
+const handleDbChange = async () => {
+  const client = new DatabaseSync(defaultDbUrl);
+  const db = drizzle({ client, relations });
+
+  const data = await db.query.organizations.findFirst({
+    with: { members: true },
+  });
+
+  console.log(data);
+};
+
+handleDbChange();
 
 const Counter = () => {
   const [inputText, setInput] = React.useState("");
   const [items, setItems] = React.useState<string[]>([]);
+
+  const ref = React.useRef<MqttDemo | null>(null);
 
   const cursor = useCursor();
 
@@ -59,7 +44,7 @@ const Counter = () => {
     if (key.backspace) {
       setInput((prev) => {
         const val = prev.slice(0, -1);
-        cursor.setCursorPosition({ x: val.length, y: 2 });
+        cursor.setCursorPosition({ x: val.length, y: 1 });
         return val;
       });
       return;
@@ -67,39 +52,72 @@ const Counter = () => {
 
     if (key.return) {
       switch (inputText) {
-        case "1":
+        case "yl":
           handleMain();
           break;
+        case "mqtt":
+          ref.current = handleMqtt();
+          break;
+        case "mqtte":
+          ref.current?.dispose();
+          break;
+        case "openform":
+          inputWindow$.next(true);
+          break;
+        case "closeform":
+          inputWindow$.next(false);
+          break;
+        case "confirmtrue":
+          confirm$.next(true);
+          break;
+        case "confirmfalse":
+          confirm$.next(false);
+          break;
+        case "watch":
+          fswatch$.subscribe((value) => {
+            console.log(value);
+          });
+          break;
+        case "watchclose":
+          break;
+        case "modbus":
+          handleModbus();
+          break;
+        case "tasklist":
+          tasklist$
+            .pipe(
+              tap((msg) => {
+                console.log(msg);
+              }),
+            )
+            .subscribe();
+          break;
+        case "db":
+          handleDbChange();
+          break;
+        case "exit":
+          process.exit();
+          break;
         default:
-          setItems((prev) => [...prev, inputText]);
-          setInput("");
-          cursor.setCursorPosition(void 0);
           break;
       }
+
+      setItems((prev) => [...prev, inputText]);
+      setInput("");
+      cursor.setCursorPosition(void 0);
 
       return;
     }
 
     setInput((prev) => {
       const val = prev + input;
-      cursor.setCursorPosition({ x: val.length, y: 2 });
+      cursor.setCursorPosition({ x: val.length, y: 1 });
       return val;
     });
   });
 
-  React.useEffect(() => {
-    const result = addon.TOFD_PORT_OpenDevice();
-    console.log("TOFD_PORT_OpenDevice result:", result);
-
-    return () => {
-      const result = addon.TOFD_PORT_CloseDevice();
-      console.log("TOFD_PORT_CloseDevice result:", result);
-    };
-  }, []);
-
   return (
     <>
-      <Text>App Start</Text>
       <Static items={items}>
         {(item, index) => (
           <Box key={index}>
@@ -108,17 +126,14 @@ const Counter = () => {
           </Box>
         )}
       </Static>
-      <Text color="cyan">Length: {inputText.length}</Text>
-      <Text color="green">Passed: {items.length}</Text>
+      <Text>Command Start</Text>
       <Text color="red">{inputText}</Text>
     </>
   );
 };
 
 export const main = () => {
-  merge(exit$, sigterm$, sigint$).subscribe();
-
   return render(<Counter />);
 };
 
-main();
+void main();
