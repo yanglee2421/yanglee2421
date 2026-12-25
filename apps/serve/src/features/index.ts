@@ -1,4 +1,4 @@
-import { defaultDbUrl } from "@yanglee2421/db";
+import { DB_PATH } from "@yanglee2421/db";
 import { asClass, asValue, createContainer } from "awilix";
 import { DBService } from "./db";
 import { HashService } from "./hash/hash";
@@ -10,7 +10,7 @@ export const container = createContainer<AppCradle>({
 });
 
 container.register({
-  dbPath: asValue(defaultDbUrl),
+  dbPath: asValue(DB_PATH),
   rounds: asValue(10),
 
   db: asClass(DBService)
