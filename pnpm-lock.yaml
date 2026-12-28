@@ -353,15 +353,6 @@ importers:
         specifier: 1.0.0-rc.6
         version: 1.0.0-rc.6(zod@4.3.6)
 
-  packages/pgsql:
-    devDependencies:
-      drizzle-kit:
-        specifier: 1.0.0-rc.6
-        version: 1.0.0-rc.6(drizzle-orm@1.0.0-rc.6(zod@4.3.6))
-      drizzle-orm:
-        specifier: 1.0.0-rc.6
-        version: 1.0.0-rc.6(zod@4.3.6)
-
   packages/utils: {}
 
 packages:
