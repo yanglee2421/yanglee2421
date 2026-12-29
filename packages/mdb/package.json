@@ -1,0 +1,9 @@
+{
+  "name": "mdb",
+  "dependencies": {
+    "mdb-reader": "^4.0.0"
+  },
+  "scripts": {
+    "dev": "vpx --watch ./src/mdb.ts"
+  }
+}
