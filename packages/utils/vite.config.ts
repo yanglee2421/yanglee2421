@@ -6,6 +6,7 @@ export default defineConfig({
     deps: { neverBundle: true },
 
     outDir: "dist",
+    fixedExtension: true,
     format: "esm",
     platform: "neutral",
     shims: false,
