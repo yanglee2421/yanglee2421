@@ -195,6 +195,10 @@ export default defineConfig({
               text: "float",
               link: "/rust/float.md",
             },
+            {
+              text: "math",
+              link: "/rust/math.md",
+            },
           ],
         },
       ],
