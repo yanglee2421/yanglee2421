@@ -1,5 +1,6 @@
-import { defaultDbUrl, relations } from "@yanglee2421/db";
+import { DB_PATH, MIGRATIONS_FOLDER, relations } from "@yanglee2421/db";
 import { drizzle } from "drizzle-orm/node-sqlite";
+import { migrate } from "drizzle-orm/node-sqlite/migrator";
 import { Box, render, Static, Text, useCursor, useInput } from "ink";
 import { DatabaseSync } from "node:sqlite";
 import React from "react";
@@ -20,8 +21,9 @@ const handleMqtt = () => {
 };
 
 const handleDbChange = async () => {
-  const client = new DatabaseSync(defaultDbUrl);
+  const client = new DatabaseSync(DB_PATH);
   const db = drizzle({ client, relations });
+  migrate(db, { migrationsFolder: MIGRATIONS_FOLDER });
 
   const data = await db.query.organizations.findFirst({
     with: { members: true },

@@ -8,7 +8,6 @@ export const relations = defineRelations(schema, (r) => {
       sessions: r.many.sessionTable(),
       orders: r.many.orderTable(),
       paymentRecords: r.many.paymentRecordTable(),
-      feedbacks: r.many.userFeedbackTable(),
     },
 
     sessionTable: {

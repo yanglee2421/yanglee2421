@@ -1,6 +1,17 @@
 // create an empty modbus client
 import ModbusRTU from "modbus-serial";
 
+/**
+ * 
+ *  | PLC 区域 | Modbus 功能 | 起始地址 | 说明         |
+    | -------- | ----------- | -------: | ------------ |
+    | **X**    | 读线圈/输入 | `0xF800` | X 输入       |
+    | **Y**    | 读/写线圈   | `0xFC00` | Y 输出       |
+    | **M**    | 读/写线圈   | `0x0000` | M 辅助继电器 |
+    | **D**    | 读/写寄存器 | `0x0000` | D 数据寄存器 |
+ * 
+ */
+
 export const handleModbus = () => {
   const client = new ModbusRTU();
 
