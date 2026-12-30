@@ -3,5 +3,5 @@ export const numberIs = (value: unknown): value is number => {
     return false;
   }
 
-  return Number.isNaN(value);
+  return !Number.isNaN(value);
 };
