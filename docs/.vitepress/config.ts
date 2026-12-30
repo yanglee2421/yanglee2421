@@ -35,7 +35,7 @@ export default defineConfig({
     },
     socialLinks: [{ icon: "github", link: "https://github.com/yanglee2421" }],
     nav: [
-      { text: "Best Practices", link: "/best_practices/locale.md" },
+      { text: "Rust", link: "/rust/index.md" },
       { text: "ECMAScript", link: "/ecmascript/index.md" },
       { text: "Toolkit", link: "/toolkit/00_git.md" },
       { text: "C++", link: "/cpp/index.md" },
@@ -171,6 +171,31 @@ export default defineConfig({
           text: "Others",
           collapsed: false,
           items: [{ text: "markdown", link: "/toolkit/01_markdown.md" }],
+        },
+      ],
+      "/rust/": [
+        {
+          text: "variable & IO",
+          collapsed: false,
+          items: [
+            { text: "variable", link: "/rust/variable.md" },
+            { text: "IO", link: "/rust/io.md" },
+            { text: "Format", link: "/rust/format.md" },
+          ],
+        },
+        {
+          text: "Type",
+          collapsed: false,
+          items: [
+            {
+              text: "integer",
+              link: "/rust/integer.md",
+            },
+            {
+              text: "float",
+              link: "/rust/float.md",
+            },
+          ],
         },
       ],
     },
